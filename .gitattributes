@@ -40,3 +40,4 @@ Assets/TerrainDemoScene_HDRP/Terrain/Textures/Cliff_Mossy_E/Cliff_Mossy_E_Normal
 /Assets/Unathi_Assets/Textures/old-garageshop-door/textures/steel09_diffuse_2.jpeg filter=lfs diff=lfs merge=lfs -text
 /Assets/Unathi_Assets/Textures/old-garageshop-door/textures/steel09_normal_opengl_1.jpeg filter=lfs diff=lfs merge=lfs -text
 /Assets/Unathi_Assets/Textures/rock_embedded_concrete_2k/rock_embedded_concrete.bin filter=lfs diff=lfs merge=lfs -text
+/Assets/TextMesh[[:space:]]Pro/Resources/Fonts[[:space:]]&[[:space:]]Materials/LiberationSans[[:space:]]SDF.asset filter=lfs diff=lfs merge=lfs -text
