@@ -30,6 +30,12 @@ namespace Gidigbo.Interaction
         private bool _originalKinematic;
         private bool _originalUseGravity;
 
+        [Header("Artefact Information")]
+        [SerializeField, TextArea(5, 15)]
+        private string itemDescription;
+
+        public string ItemDescription => itemDescription;
+
         protected override void Awake()
         {
             base.Awake();

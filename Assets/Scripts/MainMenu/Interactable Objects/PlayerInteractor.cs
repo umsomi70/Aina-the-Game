@@ -158,13 +158,18 @@ namespace Gidigbo.Interaction
                     playerController?.SetMovementLocked(true);
 
                     // Loose item inspection.
-                    if (inspectObj is LooseInspectableObject)
+                    if (inspectObj is LooseInspectableObject looseItem)
                     {
                         shoulderCamera?.SetCameraLocked(true);
 
-                        inspectObj.OnInspectEnter();
+                        looseItem.OnInspectEnter();
 
                         uiManager?.ShowInspectionUI(false);
+
+                        uiManager?.ShowItemDescription(
+                            looseItem.ObjectName,
+                            looseItem.ItemDescription
+                        );
                     }
                     // Existing fixed object inspection.
                     else

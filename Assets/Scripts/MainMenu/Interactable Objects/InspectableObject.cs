@@ -9,6 +9,7 @@ namespace Gidigbo.Interaction
         [SerializeField] private float customInteractionRange = 4.0f;
         [SerializeField] private float inspectionZoomDistance = 2.0f;
 
+
         [Header("Visual Feedback (Highlight)")]
         [SerializeField] private MeshRenderer targetMeshRenderer;
         [SerializeField] private Color highlightTint = Color.yellow;
@@ -16,6 +17,7 @@ namespace Gidigbo.Interaction
         protected Material _material;
         protected Color _originalColor;
 
+        public string ObjectName => objectName;
         public float InteractionRange => customInteractionRange;
         public float InspectionZoomDistance => inspectionZoomDistance;
         public Transform Transform => transform;
