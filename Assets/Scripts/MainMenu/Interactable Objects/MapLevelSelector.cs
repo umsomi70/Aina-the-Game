@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Gidigbo.UI;
+using UnityEngine.SceneManagement;
 
 namespace Gidigbo.Interaction
 {
@@ -11,6 +12,8 @@ namespace Gidigbo.Interaction
         {
             public string levelName;
             public Transform pinTransform;
+            public int levelNumber;
+
             [HideInInspector] public Vector3 originalScale;
             [HideInInspector] public MeshRenderer meshRenderer;
             [HideInInspector] public Material material;
@@ -69,30 +72,52 @@ namespace Gidigbo.Interaction
 
         public void HandleMapInput()
         {
-            if (!_isSelectorActive || levelPins.Length == 0) return;
+            if (!_isSelectorActive || levelPins.Length == 0)
+                return;
 
             int oldIndex = _currentIndex;
 
             if (Keyboard.current != null)
             {
-                if (Keyboard.current.aKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame)
+                // Select previous level.
+                if (Keyboard.current.aKey.wasPressedThisFrame ||
+                    Keyboard.current.leftArrowKey.wasPressedThisFrame)
                 {
                     _currentIndex--;
-                    if (_currentIndex < 0) _currentIndex = levelPins.Length - 1;
+
+                    if (_currentIndex < 0)
+                        _currentIndex = levelPins.Length - 1;
                 }
-                if (Keyboard.current.dKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame)
+
+                // Select next level.
+                if (Keyboard.current.dKey.wasPressedThisFrame ||
+                    Keyboard.current.rightArrowKey.wasPressedThisFrame)
                 {
                     _currentIndex++;
-                    if (_currentIndex >= levelPins.Length) _currentIndex = 0;
+
+                    if (_currentIndex >= levelPins.Length)
+                        _currentIndex = 0;
                 }
             }
 
+            // Update selected pin.
             if (oldIndex != _currentIndex)
             {
                 UpdatePinVisuals();
+
                 string activeName = levelPins[_currentIndex].levelName;
+
                 _uiManager?.UpdateLevelIndicator(activeName);
+
                 Debug.Log($"Selected Level: {activeName}");
+            }
+
+            // Confirm level selection.
+            if (Keyboard.current != null &&
+                (Keyboard.current.enterKey.wasPressedThisFrame ||
+                 Keyboard.current.numpadEnterKey.wasPressedThisFrame))
+            {
+                LoadSelectedLevel();
             }
         }
 
@@ -135,6 +160,29 @@ namespace Gidigbo.Interaction
                     if (levelPins[i].material.HasProperty("_BaseColor")) levelPins[i].material.SetColor("_BaseColor", levelPins[i].originalColor);
                 }
             }
+        }
+
+        private void LoadSelectedLevel()
+        {
+            int levelNumber = levelPins[_currentIndex].levelNumber;
+
+            if (levelNumber < 0 ||
+                levelNumber >= SceneManager.sceneCountInBuildSettings ||
+                !Application.CanStreamedLevelBeLoaded(levelNumber))
+            {
+                Debug.LogError(
+                    $"Cannot load level with build index {levelNumber}."
+                );
+
+                return;
+            }
+
+            Debug.Log(
+                $"Loading {levelPins[_currentIndex].levelName} " +
+                $"(Scene Index: {levelNumber})"
+            );
+
+            SceneManager.LoadScene(levelNumber);
         }
     }
 }

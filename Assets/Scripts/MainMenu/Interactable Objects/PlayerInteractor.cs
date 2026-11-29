@@ -124,23 +124,28 @@ namespace Gidigbo.Interaction
         private void HandleInput()
         {
             bool actionPressed =
-                (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) ||
-                (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame);
+                (Keyboard.current != null &&
+                 Keyboard.current.eKey.wasPressedThisFrame) ||
+                (Mouse.current != null &&
+                 Mouse.current.rightButton.wasPressedThisFrame);
 
-            if (!actionPressed) return;
+            if (!actionPressed)
+                return;
 
             // Door interaction.
             if (!_isInspecting && _currentDoor != null)
             {
                 if (playerController != null)
                 {
-                    _currentDoor.Interact(playerController.transform);
+                    _currentDoor.Interact(
+                        playerController.transform
+                    );
                 }
 
                 return;
             }
 
-            // Existing inspection interaction.
+            // Enter inspection.
             if (!_isInspecting && _currentInteractable != null)
             {
                 if (_currentInteractable is InspectableObject inspectObj)
@@ -149,21 +154,36 @@ namespace Gidigbo.Interaction
                     _isInspecting = true;
 
                     uiManager?.HideLookPrompt();
-                    inspectObj.OnInspectEnter();
 
                     playerController?.SetMovementLocked(true);
-                    shoulderCamera?.EnterInspectionMode(
-                        inspectObj.Transform,
-                        inspectObj.InspectionZoomDistance
-                    );
 
-                    // If it's a standard inspectable (not a map), show standard exit UI.
-                    if (!(inspectObj is MapLevelSelector))
+                    // Loose item inspection.
+                    if (inspectObj is LooseInspectableObject)
                     {
+                        shoulderCamera?.SetCameraLocked(true);
+
+                        inspectObj.OnInspectEnter();
+
                         uiManager?.ShowInspectionUI(false);
+                    }
+                    // Existing fixed object inspection.
+                    else
+                    {
+                        inspectObj.OnInspectEnter();
+
+                        shoulderCamera?.EnterInspectionMode(
+                            inspectObj.Transform,
+                            inspectObj.InspectionZoomDistance
+                        );
+
+                        if (!(inspectObj is MapLevelSelector))
+                        {
+                            uiManager?.ShowInspectionUI(false);
+                        }
                     }
                 }
             }
+            // Exit inspection.
             else if (_isInspecting)
             {
                 ToggleExitInspection();
@@ -177,12 +197,25 @@ namespace Gidigbo.Interaction
                 _inspectedObject.OnInspectExit();
             }
 
+            if (_inspectedObject is LooseInspectableObject)
+            {
+                shoulderCamera?.SetCameraLocked(false);
+            }
+            else
+            {
+                shoulderCamera?.ExitInspectionMode();
+            }
+
             _isInspecting = false;
             _inspectedObject = null;
 
             uiManager?.HideInspectionUI();
+
             playerController?.SetMovementLocked(false);
-            shoulderCamera?.ExitInspectionMode();
+
+            // Reset the previous interaction target so that
+            // the highlight and prompt can be refreshed.
+            _currentInteractable = null;
         }
 
         private void OnDrawGizmos()
