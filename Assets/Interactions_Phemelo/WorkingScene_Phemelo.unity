@@ -7793,7 +7793,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1771149805320871938, guid: 2ecc6155e868a144b876bab0eda9746f, type: 3}
       propertyPath: itemDescription
-      value: 'This is an exmaple description of the card box artifact
+      value: 'This is an exmaple description of the card box artifact. Will need
+        UI dev to make it look better
 
 '
       objectReference: {fileID: 0}
