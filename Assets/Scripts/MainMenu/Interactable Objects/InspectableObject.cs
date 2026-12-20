@@ -1,4 +1,4 @@
-using UnityEngine;
+ using UnityEngine;
 
 namespace Gidigbo.Interaction
 {
@@ -6,9 +6,9 @@ namespace Gidigbo.Interaction
     {
         [Header("Interaction Settings")]
         [SerializeField] private string objectName = "Inspectable Item";
+        [SerializeField, TextArea(2, 5)] private string objectDescription = "Item description here...";
         [SerializeField] private float customInteractionRange = 4.0f;
         [SerializeField] private float inspectionZoomDistance = 2.0f;
-
 
         [Header("Visual Feedback (Highlight)")]
         [SerializeField] private MeshRenderer targetMeshRenderer;
@@ -18,6 +18,7 @@ namespace Gidigbo.Interaction
         protected Color _originalColor;
 
         public string ObjectName => objectName;
+        public string Description => objectDescription;
         public float InteractionRange => customInteractionRange;
         public float InspectionZoomDistance => inspectionZoomDistance;
         public Transform Transform => transform;
@@ -67,7 +68,6 @@ namespace Gidigbo.Interaction
 
         public virtual void OnInspectEnter() { }
         public virtual void OnInspectExit() { }
-
         public void Interact() { }
     }
 }

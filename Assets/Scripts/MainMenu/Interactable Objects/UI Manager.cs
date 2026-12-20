@@ -16,19 +16,12 @@ namespace Gidigbo.UI
         [SerializeField] private TextMeshProUGUI zoomPromptText;
         [SerializeField] private TextMeshProUGUI readPromptText;
 
-        [Header("Inspection Prompt Labels")]
-        [SerializeField] private string exitLabel = "Exit";
-        [SerializeField] private string zoomLabel = "Zoom";
-        [SerializeField] private string unzoomLabel = "Unzoom";
-        [SerializeField] private string readLabel = "Read";
-        [SerializeField] private string closeReadLabel = "Close";
-
         [Header("Item Description UI")]
         [SerializeField] private GameObject itemDescriptionPanel;
         [SerializeField] private TextMeshProUGUI itemNameText;
         [SerializeField] private TextMeshProUGUI itemDescriptionText;
 
-        public bool IsDescriptionVisible { get; private set; }
+        private bool _isDescriptionVisible;
 
         private void Awake()
         {
@@ -64,19 +57,20 @@ namespace Gidigbo.UI
         {
             HideLookPrompt();
 
-            // Turn on the Z / R / E action bar.
+            // Activate the Z / R / E action bar
             if (inspectionActionBar != null)
                 inspectionActionBar.SetActive(true);
 
             if (zoomPromptText != null)
-                zoomPromptText.text = zoomLabel;
+                zoomPromptText.text = "Zoom";
 
             if (readPromptText != null)
-                readPromptText.text = readLabel;
+                readPromptText.text = "Read";
 
             if (exitPromptText != null)
             {
-                exitPromptText.text = exitLabel;
+                // If your "E" keycap is a separate object, just use "Exit"
+                exitPromptText.text = "Exit"; 
                 exitPromptText.gameObject.SetActive(true);
             }
 
@@ -89,7 +83,6 @@ namespace Gidigbo.UI
                         "Press Enter to Select Level";
                     scrollPromptText.gameObject.SetActive(true);
                 }
-
                 UpdateLevelIndicator(levelName);
             }
 
@@ -127,36 +120,30 @@ namespace Gidigbo.UI
             if (itemNameText != null) itemNameText.text = itemName;
             if (itemDescriptionText != null) itemDescriptionText.text = description;
             if (itemDescriptionPanel != null) itemDescriptionPanel.SetActive(true);
-
-            IsDescriptionVisible = true;
-
-            if (readPromptText != null)
-                readPromptText.text = closeReadLabel;
+            _isDescriptionVisible = true;
         }
 
         public void HideItemDescription()
         {
             if (itemDescriptionPanel != null)
                 itemDescriptionPanel.SetActive(false);
-
-            IsDescriptionVisible = false;
-
-            if (readPromptText != null)
-                readPromptText.text = readLabel;
+            _isDescriptionVisible = false;
         }
 
+        // Call this when pressing R
         public void ToggleItemDescription(string itemName, string description)
         {
-            if (IsDescriptionVisible)
+            if (_isDescriptionVisible)
                 HideItemDescription();
             else
                 ShowItemDescription(itemName, description);
         }
 
+        // Optional visual feedback when Zooming with Z
         public void UpdateZoomPrompt(bool isZoomed)
         {
             if (zoomPromptText != null)
-                zoomPromptText.text = isZoomed ? unzoomLabel : zoomLabel;
+                zoomPromptText.text = isZoomed ? "Unzoom" : "Zoom";
         }
     }
 }

@@ -1,4 +1,3 @@
-
  using UnityEngine;
 using UnityEngine.InputSystem;
 using Gidigbo.Player;
@@ -20,9 +19,6 @@ namespace Gidigbo.Interaction
         [Header("Door Settings")]
         [SerializeField] private string doorInteractionPrompt = "Enter / Exit";
 
-        [Header("Zoom Settings")]
-        [SerializeField] private float zoomedFov = 30f;
-
         private Camera _cam;
         private IInteractable _currentInteractable;
         private IInteractable _lastInteractable;
@@ -33,11 +29,6 @@ namespace Gidigbo.Interaction
 
         private float _currentActiveRange;
         private bool _isInspecting;
-        private bool _isZoomed;
-        private bool _isDescriptionVisible;
-
-        private float _originalFov;
-        private float _originalInspectionDistance;
 
         private void Awake()
         {
@@ -54,18 +45,10 @@ namespace Gidigbo.Interaction
 
             if (uiManager == null)
                 uiManager = FindFirstObjectByType<UIManager>();
-
-            if (_cam != null)
-                _originalFov = _cam.fieldOfView;
         }
 
         private void Update()
         {
-            if (_isInspecting)
-            {
-                HandleInspectionInput();
-            }
-
             HandleInput();
 
             if (_isInspecting && _inspectedObject is MapLevelSelector mapSelector)
@@ -76,75 +59,6 @@ namespace Gidigbo.Interaction
             {
                 CheckForInteractables();
             }
-        }
-
-        private void HandleInspectionInput()
-        {
-            if (Keyboard.current == null) return;
-
-            // Z - Zoom
-            if (Keyboard.current.zKey.wasPressedThisFrame)
-            {
-                ToggleZoom();
-            }
-
-            // R - Read
-            if (Keyboard.current.rKey.wasPressedThisFrame)
-            {
-                ToggleRead();
-            }
-        }
-
-        private void ToggleRead()
-        {
-            if (_inspectedObject == null) return;
-
-            if (_isDescriptionVisible)
-            {
-                uiManager?.HideItemDescription();
-                _isDescriptionVisible = false;
-                return;
-            }
-
-            string description = _inspectedObject is LooseInspectableObject loose
-                ? loose.ItemDescription
-                : _inspectedObject.ItemDescription;
-
-            uiManager?.ShowItemDescription(
-                _inspectedObject.ObjectName,
-                description
-            );
-
-            _isDescriptionVisible = true;
-        }
-
-        private void ToggleZoom()
-        {
-            if (_inspectedObject == null) return;
-
-            _isZoomed = !_isZoomed;
-
-            uiManager?.UpdateZoomPrompt(_isZoomed);
-
-            if (_inspectedObject is LooseInspectableObject)
-            {
-                // Loose items use the main camera; zoom with FOV.
-                if (_cam != null)
-                {
-                    _cam.fieldOfView = _isZoomed ? zoomedFov : _originalFov;
-                }
-                return;
-            }
-
-            // Fixed objects use the OverTheShoulderCamera inspection mode.
-            float distance = _isZoomed
-                ? Mathf.Max(0.5f, _originalInspectionDistance * 0.5f)
-                : _originalInspectionDistance;
-
-            shoulderCamera?.EnterInspectionMode(
-                _inspectedObject.Transform,
-                distance
-            );
         }
 
         private void CheckForInteractables()
@@ -165,21 +79,25 @@ namespace Gidigbo.Interaction
                 defaultInteractionRange,
                 interactableLayer))
             {
+                // Check for inspectable objects first.
                 if (hit.collider.TryGetComponent<InspectableObject>(out var inspectableObj))
                 {
                     _currentInteractable = inspectableObj;
                     _currentActiveRange = inspectableObj.InteractionRange;
                 }
+                // Check for generic interactables.
                 else if (hit.collider.TryGetComponent<IInteractable>(out var genericInteractable))
                 {
                     _currentInteractable = genericInteractable;
                 }
+                // Check for doors.
                 else
                 {
                     _currentDoor = hit.collider.GetComponentInParent<DoorController>();
                 }
             }
 
+            // Update interaction prompt when target changes.
             if (_currentInteractable != _lastInteractable ||
                 _currentDoor != _lastDoor)
             {
@@ -218,8 +136,11 @@ namespace Gidigbo.Interaction
             {
                 if (playerController != null)
                 {
-                    _currentDoor.Interact(playerController.transform);
+                    _currentDoor.Interact(
+                        playerController.transform
+                    );
                 }
+
                 return;
             }
 
@@ -230,11 +151,9 @@ namespace Gidigbo.Interaction
                 {
                     _inspectedObject = inspectObj;
                     _isInspecting = true;
-                    _isZoomed = false;
-                    _isDescriptionVisible = false;
-                    _originalInspectionDistance = inspectObj.InspectionZoomDistance;
 
                     uiManager?.HideLookPrompt();
+
                     playerController?.SetMovementLocked(true);
 
                     // Loose item inspection.
@@ -250,10 +169,8 @@ namespace Gidigbo.Interaction
                             looseItem.ObjectName,
                             looseItem.ItemDescription
                         );
-
-                        _isDescriptionVisible = true;
                     }
-                    // Fixed object inspection.
+                    // Existing fixed object inspection.
                     else
                     {
                         inspectObj.OnInspectEnter();
@@ -267,8 +184,6 @@ namespace Gidigbo.Interaction
                         {
                             uiManager?.ShowInspectionUI(false);
                         }
-
-                        _isDescriptionVisible = false;
                     }
                 }
             }
@@ -295,18 +210,15 @@ namespace Gidigbo.Interaction
                 shoulderCamera?.ExitInspectionMode();
             }
 
-            // Restore camera FOV in case loose item was zoomed.
-            if (_cam != null)
-                _cam.fieldOfView = _originalFov;
-
             _isInspecting = false;
             _inspectedObject = null;
-            _isZoomed = false;
-            _isDescriptionVisible = false;
 
             uiManager?.HideInspectionUI();
+
             playerController?.SetMovementLocked(false);
 
+            // Reset the previous interaction target so that
+            // the highlight and prompt can be refreshed.
             _currentInteractable = null;
         }
 
