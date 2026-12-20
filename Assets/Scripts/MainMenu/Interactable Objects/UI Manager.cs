@@ -1,4 +1,4 @@
-using UnityEngine;
+ using UnityEngine;
 using TMPro;
 
 namespace Gidigbo.UI
@@ -11,10 +11,24 @@ namespace Gidigbo.UI
         [SerializeField] private TextMeshProUGUI scrollPromptText;
         [SerializeField] private TextMeshProUGUI levelIndicatorText;
 
+        [Header("Inspection Action Bar (Z / R / E)")]
+        [SerializeField] private GameObject inspectionActionBar;
+        [SerializeField] private TextMeshProUGUI zoomPromptText;
+        [SerializeField] private TextMeshProUGUI readPromptText;
+
+        [Header("Inspection Prompt Labels")]
+        [SerializeField] private string exitLabel = "Exit";
+        [SerializeField] private string zoomLabel = "Zoom";
+        [SerializeField] private string unzoomLabel = "Unzoom";
+        [SerializeField] private string readLabel = "Read";
+        [SerializeField] private string closeReadLabel = "Close";
+
         [Header("Item Description UI")]
         [SerializeField] private GameObject itemDescriptionPanel;
         [SerializeField] private TextMeshProUGUI itemNameText;
         [SerializeField] private TextMeshProUGUI itemDescriptionText;
+
+        public bool IsDescriptionVisible { get; private set; }
 
         private void Awake()
         {
@@ -23,19 +37,12 @@ namespace Gidigbo.UI
 
         public void HideAll()
         {
-            if (lookPromptText)
-                lookPromptText.gameObject.SetActive(false);
+            if (lookPromptText) lookPromptText.gameObject.SetActive(false);
+            if (exitPromptText) exitPromptText.gameObject.SetActive(false);
+            if (scrollPromptText) scrollPromptText.gameObject.SetActive(false);
+            if (levelIndicatorText) levelIndicatorText.gameObject.SetActive(false);
 
-            if (exitPromptText)
-                exitPromptText.gameObject.SetActive(false);
-
-            if (scrollPromptText)
-                scrollPromptText.gameObject.SetActive(false);
-
-            if (levelIndicatorText)
-                levelIndicatorText.gameObject.SetActive(false);
-
-            HideItemDescription();
+            HideInspectionUI();
         }
 
         public void ShowLookPrompt(string promptMessage)
@@ -53,17 +60,23 @@ namespace Gidigbo.UI
                 lookPromptText.gameObject.SetActive(false);
         }
 
-        public void ShowInspectionUI(
-            bool isMapSelector,
-            string levelName = "")
+        public void ShowInspectionUI(bool isMapSelector, string levelName = "")
         {
             HideLookPrompt();
 
+            // Turn on the Z / R / E action bar.
+            if (inspectionActionBar != null)
+                inspectionActionBar.SetActive(true);
+
+            if (zoomPromptText != null)
+                zoomPromptText.text = zoomLabel;
+
+            if (readPromptText != null)
+                readPromptText.text = readLabel;
+
             if (exitPromptText != null)
             {
-                exitPromptText.text =
-                    "Press E / Right Click to Exit";
-
+                exitPromptText.text = exitLabel;
                 exitPromptText.gameObject.SetActive(true);
             }
 
@@ -74,12 +87,13 @@ namespace Gidigbo.UI
                     scrollPromptText.text =
                         "Use A / D to Cycle Levels\n" +
                         "Press Enter to Select Level";
-
                     scrollPromptText.gameObject.SetActive(true);
                 }
 
                 UpdateLevelIndicator(levelName);
             }
+
+            HideItemDescription();
         }
 
         public void UpdateLevelIndicator(string levelName)
@@ -93,6 +107,9 @@ namespace Gidigbo.UI
 
         public void HideInspectionUI()
         {
+            if (inspectionActionBar != null)
+                inspectionActionBar.SetActive(false);
+
             if (exitPromptText)
                 exitPromptText.gameObject.SetActive(false);
 
@@ -105,34 +122,41 @@ namespace Gidigbo.UI
             HideItemDescription();
         }
 
-        // Display the inspected artefact's information.
-        public void ShowItemDescription(
-            string itemName,
-            string description)
+        public void ShowItemDescription(string itemName, string description)
         {
-            if (itemNameText != null)
-            {
-                itemNameText.text = itemName;
-            }
+            if (itemNameText != null) itemNameText.text = itemName;
+            if (itemDescriptionText != null) itemDescriptionText.text = description;
+            if (itemDescriptionPanel != null) itemDescriptionPanel.SetActive(true);
 
-            if (itemDescriptionText != null)
-            {
-                itemDescriptionText.text = description;
-            }
+            IsDescriptionVisible = true;
 
-            if (itemDescriptionPanel != null)
-            {
-                itemDescriptionPanel.SetActive(true);
-            }
+            if (readPromptText != null)
+                readPromptText.text = closeReadLabel;
         }
 
-        // Hide the artefact information panel.
         public void HideItemDescription()
         {
             if (itemDescriptionPanel != null)
-            {
                 itemDescriptionPanel.SetActive(false);
-            }
+
+            IsDescriptionVisible = false;
+
+            if (readPromptText != null)
+                readPromptText.text = readLabel;
+        }
+
+        public void ToggleItemDescription(string itemName, string description)
+        {
+            if (IsDescriptionVisible)
+                HideItemDescription();
+            else
+                ShowItemDescription(itemName, description);
+        }
+
+        public void UpdateZoomPrompt(bool isZoomed)
+        {
+            if (zoomPromptText != null)
+                zoomPromptText.text = isZoomed ? unzoomLabel : zoomLabel;
         }
     }
 }
